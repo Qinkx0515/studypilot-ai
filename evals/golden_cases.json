@@ -1,0 +1,17 @@
+[
+  {
+    "query": "父子分块如何兼顾检索精度和上下文完整性？",
+    "expected_terms": ["父子分块", "父块", "子块"],
+    "reference": "子块用于精确检索，命中后扩展父块以补足上下文。"
+  },
+  {
+    "query": "RRF 在混合检索中的作用是什么？",
+    "expected_terms": ["RRF", "reciprocal rank fusion", "融合"],
+    "reference": "RRF 根据不同召回列表中的排名进行倒数加权，从而融合 BM25 和 Dense 结果。"
+  },
+  {
+    "query": "低置信度时系统应该如何处理？",
+    "expected_terms": ["拒答", "澄清", "改写"],
+    "reference": "低置信度时先改写查询并重试，证据仍不足则澄清或拒答。"
+  }
+]

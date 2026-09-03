@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="StudyPilot AI - 可追溯的个人学习知识库与学习教练">
+  <title>StudyPilot AI</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">SP</div>
+        <div><strong>StudyPilot</strong><span>AI Learning OS</span></div>
+      </div>
+      <nav aria-label="主导航">
+        <button class="nav-item active" data-view="library"><span>01</span>知识库</button>
+        <button class="nav-item" data-view="chat"><span>02</span>学习对话</button>
+        <button class="nav-item" data-view="graph"><span>03</span>知识图谱</button>
+        <button class="nav-item" data-view="evaluation"><span>04</span>评测观测</button>
+      </nav>
+      <div class="sidebar-foot">
+        <div id="healthDot" class="health-dot"></div>
+        <div><strong id="healthText">正在连接</strong><span id="modelText">本地服务</span></div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <p class="eyebrow" id="viewEyebrow">KNOWLEDGE BASES</p>
+          <h1 id="viewTitle">把资料变成可对话的学习系统</h1>
+        </div>
+        <button class="primary" id="newKbButton">＋ 新建知识库</button>
+      </header>
+
+      <section class="view active" id="view-library">
+        <div class="metric-grid" id="metricGrid">
+          <article><span>知识库</span><strong id="metricKb">0</strong><small>独立知识空间</small></article>
+          <article><span>已入库内容</span><strong id="metricDocs">0</strong><small>PDF · MD · TXT · WEB</small></article>
+          <article><span>检索子块</span><strong id="metricChunks">0</strong><small>父子分块索引</small></article>
+          <article><span>图谱关系</span><strong id="metricEdges">0</strong><small>均可回溯来源</small></article>
+        </div>
+        <div class="split-layout">
+          <section class="panel library-panel">
+            <div class="panel-head">
+              <div><p class="eyebrow">WORKSPACES</p><h2>我的知识库</h2></div>
+              <span class="count" id="kbCount">0 个</span>
+            </div>
+            <div id="kbList" class="kb-list empty-state">还没有知识库，点击右上角开始创建。</div>
+          </section>
+          <section class="panel documents-panel">
+            <div class="panel-head">
+              <div><p class="eyebrow">DOCUMENT PIPELINE</p><h2 id="documentsTitle">选择一个知识库</h2></div>
+              <div class="source-actions">
+                <button class="upload-button disabled" id="webImportButton" type="button" disabled>导入网站</button>
+                <label class="upload-button disabled" id="uploadLabel">上传文件<input id="fileInput" type="file" accept=".pdf,.md,.markdown,.txt,.html,.htm" disabled></label>
+              </div>
+            </div>
+            <div class="pipeline-legend"><span>解析</span><i></i><span>分块</span><i></i><span>向量化</span><i></i><span>图谱</span></div>
+            <div id="documentList" class="document-list empty-state">选择左侧知识库后，可上传 PDF、Markdown、TXT、HTML，或直接导入网站。</div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-chat">
+        <div class="chat-layout">
+          <section class="panel conversation-panel">
+            <div class="chat-head">
+              <div><p class="eyebrow">LANGGRAPH COACH</p><h2>检索、评分、重试，再回答</h2></div>
+              <div class="mode-switch" role="group" aria-label="学习模式">
+                <button class="active" data-mode="qa">问答</button>
+                <button data-mode="quiz">主动回忆</button>
+                <button data-mode="plan">学习计划</button>
+              </div>
+            </div>
+            <div id="messageList" class="messages">
+              <div class="welcome-message"><span>STUDYPILOT</span><h3>从你的资料开始，而不是凭空回答。</h3><p>挂载一个或多个知识库，提出问题；每个结论都会附带可查看的来源。</p></div>
+            </div>
+            <form id="chatForm" class="composer">
+              <textarea id="queryInput" rows="2" placeholder="例如：RRF 为什么适合融合 BM25 和 Dense 的结果？" required></textarea>
+              <button type="submit" class="send-button" aria-label="发送">发送 ↗</button>
+            </form>
+          </section>
+          <aside class="chat-context">
+            <section class="panel compact-panel">
+              <div class="panel-head"><div><p class="eyebrow">MOUNTED CONTEXT</p><h2>挂载知识库</h2></div></div>
+              <div id="mountList" class="mount-list empty-state">请先创建知识库。</div>
+            </section>
+            <section class="panel compact-panel trace-panel">
+              <div class="panel-head"><div><p class="eyebrow">LIVE TRACE</p><h2>Agent 过程</h2></div><span id="confidenceBadge" class="confidence">—</span></div>
+              <ol id="traceList" class="trace-list"><li class="muted">发送问题后显示执行状态。</li></ol>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="view" id="view-graph">
+        <section class="panel graph-panel">
+          <div class="panel-head graph-toolbar">
+            <div><p class="eyebrow">TRACEABLE KNOWLEDGE MAP</p><h2>知识图谱</h2></div>
+            <div class="toolbar-actions">
+              <select id="graphKbSelect" aria-label="选择知识库"><option value="">选择知识库</option></select>
+              <input id="graphSearch" type="search" placeholder="搜索实体">
+              <button id="fitGraphButton" class="secondary">适应画布</button>
+            </div>
+          </div>
+          <div class="graph-stage" id="graphStage">
+            <svg id="graphSvg" role="img" aria-label="知识图谱可视化"></svg>
+            <div id="graphEmpty" class="graph-empty"><strong>选择一个知识库</strong><span>入库完成后，实体和关系会在这里形成可追溯图谱。</span></div>
+            <aside id="nodeInspector" class="node-inspector hidden"></aside>
+          </div>
+          <div class="graph-legend"><span><i class="dot section"></i>章节</span><span><i class="dot concept"></i>概念</span><span><i class="dot entity"></i>实体</span><span>滚轮缩放 · 拖动画布 · 点击节点查看来源</span></div>
+        </section>
+      </section>
+
+      <section class="view" id="view-evaluation">
+        <div class="eval-grid">
+          <section class="panel eval-hero">
+            <p class="eyebrow">RETRIEVAL QUALITY</p>
+            <h2>让“效果好”变成可衡量的数字。</h2>
+            <p>使用 golden cases 评估 Recall@K 与 MRR；配置后可接入 Ragas 和 Langfuse，观测忠实度、上下文召回与完整链路。</p>
+            <button id="runEvalButton" class="primary">运行本地检索评测</button>
+          </section>
+          <section class="panel score-card"><span>Recall@5</span><strong id="recallScore">—</strong><small>相关证据是否进入候选集</small></section>
+          <section class="panel score-card"><span>MRR</span><strong id="mrrScore">—</strong><small>第一条相关证据的排名</small></section>
+          <section class="panel eval-log"><div class="panel-head"><div><p class="eyebrow">OBSERVABILITY</p><h2>评测日志</h2></div></div><pre id="evalLog">等待运行。默认数据集：evals/golden_cases.json</pre></section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="kbDialog">
+    <form id="kbForm" method="dialog">
+      <button type="button" class="dialog-close" id="closeKbDialog">×</button>
+      <p class="eyebrow">NEW KNOWLEDGE BASE</p><h2>创建独立知识空间</h2>
+      <label>名称<input name="name" maxlength="80" required placeholder="例如：大模型应用开发"></label>
+      <label>描述<textarea name="description" maxlength="500" rows="3" placeholder="这套知识库准备解决什么学习问题？"></textarea></label>
+      <button class="primary" type="submit">创建知识库</button>
+    </form>
+  </dialog>
+  <dialog id="websiteDialog">
+    <form id="websiteForm" method="dialog">
+      <button type="button" class="dialog-close" id="closeWebsiteDialog">×</button>
+      <p class="eyebrow">IMPORT WEBSITE</p><h2>导入网页内容</h2>
+      <label>网页地址<input name="url" type="url" maxlength="2048" required placeholder="https://example.com/guide"></label>
+      <p class="dialog-hint">支持公开的 HTTP/HTTPS 页面。页面正文会按标题、段落、列表和表格结构进入当前知识库。</p>
+      <button class="primary" type="submit">抓取并导入</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

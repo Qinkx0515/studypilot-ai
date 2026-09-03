@@ -1,0 +1,51 @@
+services:
+  studypilot:
+    build: .
+    ports:
+      - "8001:8001"
+    environment:
+      STUDYPILOT_DB_PATH: /app/data/studypilot.db
+      STUDYPILOT_CONFIG_PATH: /app/config.local.json
+      STUDYPILOT_INDEX_BACKEND: ${STUDYPILOT_INDEX_BACKEND:-sqlite}
+      STUDYPILOT_QDRANT_URL: http://qdrant:6333
+      STUDYPILOT_OFFLINE: ${STUDYPILOT_OFFLINE:-false}
+    volumes:
+      - ./data:/app/data
+      - ./config.local.json:/app/config.local.json:ro
+    restart: unless-stopped
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    profiles: ["qdrant"]
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
+  vllm:
+    image: vllm/vllm-openai:latest
+    profiles: ["gpu"]
+    ports:
+      - "8002:8000"
+    environment:
+      HUGGING_FACE_HUB_TOKEN: ${HUGGING_FACE_HUB_TOKEN:-}
+    volumes:
+      - ${MODEL_DIR:-./models}:/models:ro
+    command:
+      - --model
+      - ${VLLM_MODEL_PATH:-/models/base}
+      - --enable-lora
+      - --lora-modules
+      - studypilot=${VLLM_LORA_PATH:-/models/lora}
+      - --served-model-name
+      - studypilot
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  qdrant_data:

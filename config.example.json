@@ -1,0 +1,20 @@
+{
+  "chatmodel": {
+    "method": "api",
+    "name": "deepseek",
+    "modelType": "deepseek-chat",
+    "apiKey": "replace-me",
+    "base_url": "https://api.deepseek.com/v1"
+  },
+  "embedmodel": {
+    "method": "api",
+    "name": "aliyun",
+    "modelType": "text-embedding-v4",
+    "apiKey": "replace-me",
+    "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1"
+  },
+  "mineru": {
+    "method": "api",
+    "apiKey": "replace-me"
+  }
+}
